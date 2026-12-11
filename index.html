@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#214b38"><title>快来创建你的PEL之家吧！</title>
+<style>
+:root{--green:#214b38;--green2:#47785d;--sage:#b9cdb8;--mint:#e8efe5;--cream:#f5f3e9;--ink:#23382c;--line:#d5dfd1}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:var(--green);color:#fff;padding:18px 16px 16px;border-bottom:5px solid #a9c3a7}
+.brand{font-size:11px;letter-spacing:3px;opacity:.8}.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:22px;margin:7px 0 4px}.sub{font-size:12px;opacity:.8}
+.pixel{border:2px solid var(--green);box-shadow:3px 3px 0 var(--green);border-radius:3px}
+button{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:10px 13px;background:var(--green);color:white;font-weight:700;box-shadow:3px 3px 0 #a6bda5}
+button.secondary{background:#fff;color:var(--green);border:1px solid var(--line);box-shadow:2px 2px 0 var(--sage)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #a6bda5}
+main{max-width:1180px;margin:auto;padding:14px;display:grid;grid-template-columns:320px 1fr;gap:14px}
+.panel{background:#fffdf7;border:2px solid var(--green);box-shadow:4px 4px 0 #c2d2bf;border-radius:7px;padding:13px;min-width:0}
+h2{font-size:16px;margin:0 0 10px;color:var(--green)}.muted{font-size:12px;color:#718073;line-height:1.5}
+.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fbfcf7;margin:8px 0}
+.roster{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:58vh;overflow:auto;padding:3px}
+.person{border:1px solid var(--line);border-radius:6px;padding:6px 3px;background:#f8faf4;text-align:center;color:var(--ink);box-shadow:none;font-size:11px;min-width:0}
+.person img{width:54px;height:54px;object-fit:cover;border-radius:50%;border:2px solid var(--sage);display:block;margin:0 auto 5px}
+.person.added{outline:2px solid var(--green);background:var(--mint)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.toolbar button{font-size:12px;padding:9px 10px}
+.canvaswrap{height:590px;overflow:hidden;position:relative;background-color:#f8f8ef;background-image:radial-gradient(#d7e2d2 1px,transparent 1px);background-size:16px 16px;border:2px dashed #9ab39a;border-radius:6px;touch-action:none}
+#canvas{position:absolute;width:1200px;height:900px;transform-origin:0 0}
+#edges{position:absolute;inset:0;width:1200px;height:900px;pointer-events:none;overflow:visible}
+.edge{stroke:#47785d;stroke-width:3;fill:none}.edge.cp{stroke:#c66a72}.edge.friend{stroke:#7297b5;stroke-dasharray:7 5}.edge.sibling{stroke:#c28b45}.edge.custom{stroke:#8b79a9;stroke-dasharray:4 4}
+.edge-label{font-size:14px;fill:#354d3d;paint-order:stroke;stroke:#f8f8ef;stroke-width:5px;stroke-linejoin:round}
+.node{position:absolute;width:104px;text-align:center;touch-action:none;user-select:none;cursor:grab}.node.selected .avatar{outline:4px solid #d4aa54}
+.avatar{width:66px;height:66px;object-fit:cover;border-radius:50%;border:3px solid var(--green);background:white;box-shadow:2px 2px 0 #a9c3a7}
+.node .nick{display:block;margin:4px auto 0;padding:3px 5px;background:#fffdf7;border:1px solid #b9cdb8;border-radius:4px;font-size:12px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node .real{font-size:10px;color:#758476}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#718073;padding:30px;pointer-events:none}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actionrow button{flex:1;min-width:90px}
+.status{font-size:11px;color:#758476;margin-top:8px}
+.modal{position:fixed;inset:0;background:#14271dcc;display:none;align-items:flex-end;justify-content:center;z-index:9}.modal.show{display:flex}.sheet{background:var(--cream);width:min(100%,520px);padding:20px;border-radius:16px 16px 0 0;border:2px solid var(--green);max-height:85vh;overflow:auto}
+.sheet label{display:block;font-size:13px;margin:10px 0 5px}.sheet select,.sheet input{width:100%;padding:11px;border:1px solid var(--line);border-radius:5px;background:white}
+footer{text-align:center;color:#829082;font-size:11px;padding:10px 16px 24px}
+.previewbox{position:fixed;inset:0;background:#14271ddd;display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+.previewbox.show{display:flex}.previewcard{background:var(--cream);width:min(100%,760px);max-height:92vh;overflow:auto;padding:14px;border:2px solid var(--green);border-radius:10px;box-shadow:5px 5px 0 #a6bda5}
+.previewcard h2{margin:0 0 10px}.previewimage{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:5px}
+.previewactions{display:flex;gap:8px;margin-top:12px}.previewactions button{flex:1}
+@media(max-width:760px){.previewcard{padding:10px}.previewactions{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:760px){main{display:flex;flex-direction:column;padding:10px;gap:10px}.panel.rosterpanel{order:2}.editor{order:1}.roster{grid-template-columns:repeat(4,1fr);max-height:260px}.person img{width:48px;height:48px}.canvaswrap{height:55vh;min-height:360px}.toolbar{display:grid;grid-template-columns:repeat(3,1fr)}.toolbar button{padding:10px 4px}h1{font-size:19px}.headrow button{font-size:11px;padding:8px}.panel{padding:10px}}
+</style></head><body>
+<header><div class="headrow"><div><div class="brand">PEL PIXEL CLUB · FAMILY BUILDER</div><h1>快来创建你的PEL之家吧！</h1><div class="sub">把喜欢的选手放进你的专属家庭关系图 ♡</div></div><button class="secondary" id="reset">重新开始</button></div></header>
+<main>
+<section class="panel rosterpanel"><h2>① 选择家庭成员</h2><div class="muted">点击选手卡片即可添加到画布。可重复选择同一选手吗？暂不支持重复节点。</div><input id="search" class="search" placeholder="搜索选手昵称 / 真实姓名"><div id="roster" class="roster"></div><div class="status" id="count">已添加 0 位成员</div></section>
+<section class="panel editor"><h2>② 编辑你的家庭关系</h2><div class="toolbar">
+<button id="connect">建立关系</button><button id="undo" class="secondary">↶ 撤销</button><button id="redo" class="secondary">↷ 重做</button><button id="zoomout" class="secondary">－ 缩小</button><button id="zoomin" class="secondary">＋ 放大</button>
+</div><div class="canvaswrap" id="viewport"><div id="canvas"><svg id="edges"></svg><div id="nodes"></div><div class="empty" id="empty"><div><div style="font-size:36px">🏡</div><b>你的PEL之家还是空的</b><br><span class="muted">从左侧（手机端在下方）选择选手，开始组建家庭吧！</span></div></div></div></div>
+<div class="actionrow"><button id="editrel" class="secondary">修改选中关系</button><button id="delete" class="secondary">删除选中人物</button><button id="export">保存图片</button></div><div class="status" id="status">自动保存已开启 · 数据保存在当前浏览器</div></section>
+</main><footer>趣味创作工具 · 非官方PEL产品 · 选手图片由网站创建者提供</footer>
+<div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">建立关系</h2><label>关系类型</label><select id="reltype"><option value="family">父母与孩子</option><option value="cp">CP / 情侣</option><option value="friend">好友 / 闺蜜</option><option value="sibling">兄弟姐妹</option><option value="custom">自定义关系</option></select><label>关系名称（可修改）</label><input id="relname" placeholder="例如：爸爸与女儿 / 结冰中❄️"><div class="actionrow"><button id="saveRel">确认</button><button id="cancel" class="secondary">取消</button></div></div></div>
+<div class="previewbox" id="previewbox"><div class="previewcard">
+<h2>我的PEL之家 · 图片预览</h2><img id="previewimage" class="previewimage" alt="PEL家庭关系图预览">
+<div class="previewactions"><button id="downloadPng">保存到设备</button><button id="closePreview" class="secondary">关闭预览</button></div>
+<div class="status">可以先检查图片效果，再保存或分享。</div></div></div>
+
+<script>
+const people = [
+['自然灿','黄灿','zirancan'],['Suk','冯姝杰','suk'],['白小纯','陈礼根','baixiaochun'],['33Svan','钟鸿森','33svan'],['魏无羡','何天佑','weiwuxian'],['青稚','张庆波','qingzhi'],['mingskr','陈浩明','mingskr'],['司马光','刘云雨','simaguang'],['芷田','李惠泽','zhitian'],['野桃','严志鸿','yetao'],['咚咚','蔡冬冬','dongdong'],['无痕','刘春阳','wuhen'],['任','王嘉周','ren'],['猫猫','吴昊','maomao'],['Alan','张超群','alan'],['paraboy','朱伯丞','paraboy'],['诚c','糜加诚','chengc'],['花花','陈玉萌','huahua'],['沫竹','罗涛','mozhu'],['吒宝','吴亚飞','zhabao'],['闪电','姚晨毅','shandian'],['格子','张建辉','gezi'],['passion','蒋奇齐','passion'],['狼影','张鑫','langying'],['小锁','邓宇航','xiaosuo'],['king','林以恩','king'],['order','曾泽海','order']
+].map(([nick,real,file])=>({nick,real,file,src:file+'.jpg'}));
+let state={nodes:[],edges:[],scale:1,selected:[],editingEdge:null};let history=[],future=[];
+const $=id=>document.getElementById(id);const viewport=$('viewport'),canvas=$('canvas');
+function snap(){history.push(JSON.stringify({nodes:state.nodes,edges:state.edges}));if(history.length>60)history.shift();future=[]}
+function save(){localStorage.setItem('pelHomeState',JSON.stringify({nodes:state.nodes,edges:state.edges}));$('status').textContent='自动保存已开启 · 已保存 '+new Date().toLocaleTimeString()}
+function renderRoster(){let q=$('search').value.trim().toLowerCase();$('roster').innerHTML='';people.filter(p=>(p.nick+p.real).toLowerCase().includes(q)).forEach(p=>{let b=document.createElement('button');b.className='person'+(state.nodes.some(n=>n.nick===p.nick)?' added':'');b.innerHTML=`<img src="${p.src}" alt=""><b>${p.nick}</b>`;b.onclick=()=>addPerson(p);$('roster').append(b)});$('count').textContent=`已添加 ${state.nodes.length} 位成员 · 共收录 ${people.length} 位`}
+function addPerson(p){if(state.nodes.some(n=>n.nick===p.nick)){alert('这位选手已经在关系图中了！');return}snap();let i=state.nodes.length;state.nodes.push({...p,id:crypto.randomUUID(),x:100+(i%4)*220,y:100+Math.floor(i/4)*180});render();save()}
+function render(){ $('nodes').innerHTML='';$('edges').innerHTML='';$('empty').style.display=state.nodes.length?'none':'grid';
+state.edges.forEach(e=>{let a=state.nodes.find(n=>n.id===e.a),b=state.nodes.find(n=>n.id===e.b);if(!a||!b)return;let x1=a.x+52,y1=a.y+45,x2=b.x+52,y2=b.y+45;let line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);line.setAttribute('class','edge '+e.type);line.style.pointerEvents='stroke';line.style.cursor='pointer';line.onclick=()=>{state.editingEdge=e.id;openRel(e)};$('edges').append(line);let t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(y1+y2)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=e.label;$('edges').append(t)});
+state.nodes.forEach(n=>{let d=document.createElement('div');d.className='node'+(state.selected.includes(n.id)?' selected':'');d.style.left=n.x+'px';d.style.top=n.y+'px';d.innerHTML=`<img class="avatar" src="${n.src}"><span class="nick">${n.nick}</span><span class="real">${n.real}</span>`;d.onpointerdown=ev=>{if(ev.target.closest('button'))return;ev.preventDefault();let startX=ev.clientX,startY=ev.clientY,ox=n.x,oy=n.y,moved=false;d.setPointerCapture(ev.pointerId);d.onpointermove=e=>{let dx=(e.clientX-startX)/state.scale,dy=(e.clientY-startY)/state.scale;if(Math.abs(dx)+Math.abs(dy)>3&&!moved){snap();moved=true}if(moved){n.x=ox+dx;n.y=oy+dy;d.style.left=n.x+'px';d.style.top=n.y+'px';updateEdgePositions()}};d.onpointerup=()=>{d.onpointermove=null;if(moved){render();save()}else selectNode(n.id)}};$('nodes').append(d)});renderRoster()}
+function renderEdges(){render()}
+function updateEdgePositions(){
+  const children=[...$('edges').children];
+  state.edges.forEach((e,i)=>{
+    const a=state.nodes.find(n=>n.id===e.a),b=state.nodes.find(n=>n.id===e.b);
+    const line=children[i*2],label=children[i*2+1];
+    if(!a||!b||!line||!label)return;
+    const x1=a.x+52,y1=a.y+45,x2=b.x+52,y2=b.y+45;
+    line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+    label.setAttribute('x',(x1+x2)/2);label.setAttribute('y',(y1+y2)/2-7);
+  });
+}
+function selectNode(id){if(state.selected.includes(id))state.selected=state.selected.filter(x=>x!==id);else{state.selected.push(id);if(state.selected.length>2)state.selected.shift()}render()}
+function openRel(e){$('modalTitle').textContent=e?'修改关系':'建立关系';$('reltype').value=e?.type||'family';$('relname').value=e?.label||'';$('modal').classList.add('show')}
+$('connect').onclick=()=>{if(state.selected.length!==2){alert('请依次点击两位家庭成员，再建立关系。');return}state.editingEdge=null;openRel(null)};
+$('saveRel').onclick=()=>{let type=$('reltype').value,label=$('relname').value.trim()||({family:'父母与孩子',cp:'CP / 情侣',friend:'好友 / 闺蜜',sibling:'兄弟姐妹',custom:'自定义关系'}[type]);snap();if(state.editingEdge){let e=state.edges.find(x=>x.id===state.editingEdge);if(e){e.type=type;e.label=label}}else state.edges.push({id:crypto.randomUUID(),a:state.selected[0],b:state.selected[1],type,label});state.selected=[];state.editingEdge=null;$('modal').classList.remove('show');render();save()};
+$('cancel').onclick=()=>$('modal').classList.remove('show');$('editrel').onclick=()=>{if(state.edges.length===0){alert('还没有关系线。');return}let e=state.edges[state.edges.length-1];state.editingEdge=e.id;openRel(e)};
+$('delete').onclick=()=>{if(!state.selected.length){alert('请先点击选中人物。');return}snap();state.nodes=state.nodes.filter(n=>!state.selected.includes(n.id));state.edges=state.edges.filter(e=>state.nodes.some(n=>n.id===e.a)&&state.nodes.some(n=>n.id===e.b));state.selected=[];render();save()};
+$('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify({nodes:state.nodes,edges:state.edges}));let s=JSON.parse(history.pop());state.nodes=s.nodes;state.edges=s.edges;render();save()};
+$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify({nodes:state.nodes,edges:state.edges}));let s=JSON.parse(future.pop());state.nodes=s.nodes;state.edges=s.edges;render();save()};
+$('zoomin').onclick=()=>zoom(1.15);$('zoomout').onclick=()=>zoom(.87);function zoom(f){state.scale=Math.max(.45,Math.min(1.8,state.scale*f));canvas.style.transform=`scale(${state.scale})`}
+$('search').oninput=renderRoster;
+$('reset').onclick=()=>{if(confirm('确定清空当前家庭关系图吗？')){snap();state.nodes=[];state.edges=[];state.selected=[];render();save()}};
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+let generatedPngUrl=null;
+$('export').onclick=async()=>{
+  if(!state.nodes.length){alert('请先添加家庭成员');return}
+  try{
+    const pad=70,minX=Math.min(...state.nodes.map(n=>n.x)),minY=Math.min(...state.nodes.map(n=>n.y));
+    const maxX=Math.max(...state.nodes.map(n=>n.x+105)),maxY=Math.max(...state.nodes.map(n=>n.y+110));
+    const w=maxX-minX+pad*2,h=maxY-minY+pad*2;
+    const imgs=await Promise.all(state.nodes.map(n=>fetch(n.src).then(r=>{
+      if(!r.ok)throw new Error('头像读取失败：'+n.src);return r.blob();
+    }).then(b=>new Promise((res,rej)=>{
+      const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b);
+    }))));
+    const pos=new Map(state.nodes.map((n,i)=>[n.id,{x:n.x-minX+pad,y:n.y-minY+pad,img:imgs[i],n}]));
+    const lines=state.edges.map(e=>{
+      const a=pos.get(e.a),b=pos.get(e.b);if(!a||!b)return'';
+      const color=e.type==='cp'?'#c66a72':e.type==='friend'?'#7297b5':e.type==='sibling'?'#c28b45':e.type==='custom'?'#8b79a9':'#47785d';
+      return `<line x1="${a.x+52}" y1="${a.y+43}" x2="${b.x+52}" y2="${b.y+43}" stroke="${color}" stroke-width="4"/><text x="${(a.x+b.x)/2+52}" y="${(a.y+b.y)/2+32}" text-anchor="middle" font-size="16" fill="#344b3b" stroke="#f5f3e9" stroke-width="5" paint-order="stroke">${esc(e.label)}</text>`;
+    }).join('');
+    const defs=Array.from(pos.values()).map(p=>`<clipPath id="clip-${p.n.id}"><circle cx="${p.x+52}" cy="${p.y+33}" r="32"/></clipPath>`).join('');
+    const nodes=Array.from(pos.values()).map(p=>`<image href="${p.img}" x="${p.x+19}" y="${p.y}" width="66" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-${p.n.id})"/><circle cx="${p.x+52}" cy="${p.y+33}" r="34" fill="none" stroke="#214b38" stroke-width="3"/><text x="${p.x+52}" y="${p.y+87}" text-anchor="middle" font-size="15" font-weight="bold" fill="#214b38">${esc(p.n.nick)}</text><text x="${p.x+52}" y="${p.y+104}" text-anchor="middle" font-size="11" fill="#718073">${esc(p.n.real)}</text>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs><rect width="100%" height="100%" fill="#f5f3e9"/><text x="${w/2}" y="35" text-anchor="middle" font-size="25" font-weight="bold" fill="#214b38">我的PEL之家</text><g transform="translate(0,15)">${lines}${nodes}</g></svg>`;
+    const blob=new Blob([svg],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+      const ctx=c.getContext('2d');ctx.scale(2,2);ctx.drawImage(img,0,0);URL.revokeObjectURL(url);
+      c.toBlob(b=>{
+        if(!b){alert('图片生成失败，请重试');return}
+        if(generatedPngUrl)URL.revokeObjectURL(generatedPngUrl);
+        generatedPngUrl=URL.createObjectURL(b);
+        $('previewimage').src=generatedPngUrl;$('previewbox').classList.add('show');
+      },'image/png');
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);alert('图片生成失败，请检查头像文件是否能正常读取')};
+    img.src=url;
+  }catch(err){alert('生成图片失败：'+err.message)}
+};
+$('downloadPng').onclick=()=>{
+  if(!generatedPngUrl)return;
+  const a=document.createElement('a');a.href=generatedPngUrl;a.download='我的PEL之家.png';a.click();
+};
+$('closePreview').onclick=()=>$('previewbox').classList.remove('show');
+$('previewbox').onclick=e=>{if(e.target===$('previewbox'))$('previewbox').classList.remove('show')};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+try{let saved=JSON.parse(localStorage.getItem('pelHomeState')||'null');if(saved){state.nodes=saved.nodes||[];state.edges=saved.edges||[]}}catch{}render();
+</script></body></html>
